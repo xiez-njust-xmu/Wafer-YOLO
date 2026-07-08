@@ -1,10 +1,10 @@
 # Wafer-YOLO
 ## A Structural Prior-Guided Lightweight Framework for Real-Time Patterned Wafer Inspection
-[![Python 3.8–3.11](https://img.shields.io/badge/python-3.8%7E3.11-blue.svg)]
-[![PyTorch ≥2.0.0](https://img.shields.io/badge/PyTorch-2.0%2B-orange.svg)]
-[![Ultralytics 8.3.x](https://img.shields.io/badge/Ultralytics-8.3.x-green.svg)]
-[![TensorRT ≥8.2](https://img.shields.io/badge/TensorRT-8.2%2B-purple.svg)]
-[![MIT License](https://img.shields.io/badge/license-MIT-lightgrey.svg)]
+![Python 3.8–3.11](https://img.shields.io/badge/python-3.8%7E3.11-blue.svg)
+![PyTorch ≥2.0.0](https://img.shields.io/badge/PyTorch-2.0%2B-orange.svg)
+![Ultralytics 8.3.x](https://img.shields.io/badge/Ultralytics-8.3.x-green.svg)
+![TensorRT ≥8.2](https://img.shields.io/badge/TensorRT-8.2%2B-purple.svg)
+![MIT License](https://img.shields.io/badge/license-MIT-lightgrey.svg)
 
 Official open-source implementation of **Wafer-YOLO**, a lightweight defect detection model tailored for industrial patterned wafer inspection, introduced in the paper *Wafer-YOLO: A Structural Prior-Guided Lightweight Framework for Real-Time Patterned Wafer Inspection*.
 
