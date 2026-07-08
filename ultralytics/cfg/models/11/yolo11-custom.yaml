@@ -1,0 +1,53 @@
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# YOLO11-Custom: FasterNet + FreqBranch + Slim-Neck + CoordAtt
+
+# 参数说明:
+# nc: 类别数量 (请根据你的数据集修改)
+# scales: 模型缩放比例 (此处以 YOLO11n 的参数为基准，适合轻量化部署)
+
+nc: 80 
+scales:
+  n: [0.50, 0.25, 1024] 
+  s: [0.50, 0.50, 1024]  
+  m: [0.50, 1.00, 512]   
+  l: [1.00, 1.00, 512]   
+  x: [1.00, 1.50, 512]   
+  
+backbone:
+  - [-1, 1, Conv, [64, 3, 2]]  
+  - [-1, 1, FreqBranch, []]    
+  - [[0, 1], 1, Concat, [1]]   
+  - [-1, 1, Conv, [64, 1, 1]]  
+  
+  - [-1, 1, Conv, [128, 3, 2]] # 4-P2/4
+  - [-1, 2, C2f_Faster, [128]] # 5: 使用 C2f_Faster (注意此处)
+
+  - [-1, 1, Conv, [256, 3, 2]] # 6-P3/8
+  - [-1, 2, C2f_Faster, [256]] # 7
+
+  - [-1, 1, Conv, [512, 3, 2]] # 8-P4/16
+  - [-1, 2, C2f_Faster, [512]] # 9
+
+  - [-1, 1, Conv, [1024, 3, 2]] # 10-P5/32
+  - [-1, 2, C2f_Faster, [1024]] # 11
+  - [-1, 1, SPPF, [1024, 5]]   
+  - [-1, 1, CoordAtt, [1024, 1024]] 
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]] # 14: 上采样 P5 -> P4
+  - [[-1, 9], 1, Concat, [1]]      # 15: 特征融合 (Cat Backbone P4)
+  - [-1, 2, VoVGSCSP, [512]]       # 16: 使用 VoVGSCSP 替代传统 C3/C2f
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]] # 17: 上采样 P4 -> P3
+  - [[-1, 7], 1, Concat, [1]]      # 18: 特征融合 (Cat Backbone P3)
+  - [-1, 2, VoVGSCSP, [256]]       # 19: Slim-Neck P3 层 (小目标敏感层)
+
+  - [-1, 1, GSConv, [256, 3, 2]]   # 20: GSConv 下采样 (替代普通 Conv)
+  - [[-1, 16], 1, Concat, [1]]     # 21: 特征融合 (Cat Head P4)
+  - [-1, 2, VoVGSCSP, [512]]       # 22: Slim-Neck P4 层
+
+  - [-1, 1, GSConv, [512, 3, 2]]   # 23: GSConv 下采样
+  - [[-1, 13], 1, Concat, [1]]     # 24: 特征融合 (Cat Head P5)
+  - [-1, 2, VoVGSCSP, [1024]]      # 25: Slim-Neck P5 层
+
+  - [[19, 22, 25], 1, Detect, [nc]] # 26: 最终检测头 (P3, P4, P5)

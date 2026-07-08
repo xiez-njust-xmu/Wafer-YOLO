@@ -1,0 +1,44 @@
+# Wafer-YOLO Architecture Configuration
+# 核心结构: FAB + C2f-Faster + SDEM + VoV-GSCSP Neck
+nc: 80 # 类别数
+scales:
+  n: [0.50, 0.25, 1024]
+  s: [0.50, 0.50, 1024]
+
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, Conv, [64, 3, 2]]      # 0-P1/2
+  - [-1, 1, FreqBranch, []]        # 1: 频率域辅助分支 (FAB)，提取浅层结构先验 X_edge
+  - [[0, 1], 1, Concat, [1]]       # 2: 空间特征与边缘轮廓的通道拼接
+  - [-1, 1, Conv, [64, 1, 1]]      # 3: 1x1 自适应跨通道非线性融合
+
+  - [-1, 1, Conv, [128, 3, 2]]     # 4-P2/4
+  - [-1, 2, C3k2_Faster, [128]]     # 5: PConv 极致轻量化模块
+  - [-1, 1, Conv, [256, 3, 2]]     # 6-P3/8
+  - [-1, 2, C3k2_Faster, [256]]     # 7
+  - [-1, 1, Conv, [512, 3, 2]]     # 8-P4/16
+  - [-1, 2, C3k2_Faster, [512]]     # 9
+  - [-1, 1, Conv, [1024, 3, 2]]    # 10-P5/32
+  - [-1, 2, C3k2_Faster, [1024]]    # 11
+  - [-1, 1, SPPF, [1024, 5]]       # 12: 深层语义特征 F_deep
+
+  - [[-1, 1], 1, SDEM, []]         # 13: SDEM 模块，接收 [Layer 12 (F_deep), Layer 1 (X_edge)]
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]] # 14
+  - [[-1, 9], 1, Concat, [1]]      # 15: cat backbone P4
+  - [-1, 2, VoVGSCSP, [512]]       # 16: 基于 GSConv 的 Neck P4
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]] # 17
+  - [[-1, 7], 1, Concat, [1]]      # 18: cat backbone P3
+  - [-1, 2, VoVGSCSP, [256]]       # 19: P3/8-small
+
+  - [-1, 1, GSConv, [256, 3, 2]]   # 20: 降采样，降低计算量
+  - [[-1, 16], 1, Concat, [1]]     # 21: cat head P4
+  - [-1, 2, VoVGSCSP, [512]]       # 22: P4/16-medium
+
+  - [-1, 1, GSConv, [512, 3, 2]]   # 23
+  - [[-1, 13], 1, Concat, [1]]     # 24: cat head P5 (注意这里连接的是 Layer 13, 即 SDEM 的输出)
+  - [-1, 2, VoVGSCSP, [1024]]      # 25: P5/32-large
+
+  - [[19, 22, 25], 1, Detect, [nc]] # 26: 耦合多尺度检测头
