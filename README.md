@@ -290,7 +290,7 @@ This project extends the open-source Ultralytics YOLO framework. All custom algo
 ## Citation
 If you use Wafer-YOLO in your research or industrial projects, please cite our paper:
 ```
-
+Z. Xie, J. Wang and T. Liu, "Wafer-YOLO: A Structural Prior-Guided Lightweight Framework for Real-Time Patterned Wafer Inspection," in IEEE Transactions on Instrumentation and Measurement, vol. 75, pp. 5018413-5018413, 2026, Art no. 5018413, doi: 10.1109/TIM.2026.3738215.
 ```
 
 ## Contact
